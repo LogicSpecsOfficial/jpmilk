@@ -10,7 +10,7 @@ export function ProductDetailPage() {
   const { id } = useParams();
   const navigate = useNavigate();
   const { lang, t } = useI18n();
-  const { products, notes, deleteProduct, deleteNote } = useStore();
+  const { products, notes, photoUrls, deleteProduct, deleteNote } = useStore();
   const product = products.find((item) => item.id === id);
   const [deleteOpen, setDeleteOpen] = useState(false);
   const [noteToDelete, setNoteToDelete] = useState<string | null>(null);
@@ -36,6 +36,9 @@ export function ProductDetailPage() {
 
       <article className="label-card" style={{ ["--band" as string]: band }}>
         <div className="label-band" />
+        {product.cartonPhotoPath && photoUrls[product.cartonPhotoPath] ? (
+          <img className="carton-hero" src={photoUrls[product.cartonPhotoPath]} alt={product.nameJa} />
+        ) : null}
         <div className="label-body">
           <BottleMark band={band} />
           <div>
@@ -137,8 +140,7 @@ export function ProductDetailPage() {
         danger
         onClose={() => setDeleteOpen(false)}
         onConfirm={() => {
-          deleteProduct(product.id);
-          navigate("/", { replace: true });
+          void deleteProduct(product.id).then(() => navigate("/", { replace: true }));
         }}
       />
       <ConfirmDialog
@@ -149,7 +151,7 @@ export function ProductDetailPage() {
         danger
         onClose={() => setNoteToDelete(null)}
         onConfirm={() => {
-          if (noteToDelete) deleteNote(noteToDelete);
+          if (noteToDelete) void deleteNote(noteToDelete);
           setNoteToDelete(null);
         }}
       />

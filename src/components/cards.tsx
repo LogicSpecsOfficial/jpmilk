@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { useI18n } from "../i18n";
+import { useStore } from "../store";
 import { averageRating, bandFor, formatNum, formatRating, notesForProduct } from "../model";
 import type { Product, TastingNote } from "../types";
 import { BottleMark } from "./Icons";
@@ -7,6 +8,8 @@ import { BuyBadge, SampleBadge, Stars } from "./ui";
 
 export function ProductCard({ product, notes }: { product: Product; notes: TastingNote[] }) {
   const { t } = useI18n();
+  const { photoUrls } = useStore();
+  const photo = product.cartonPhotoPath ? photoUrls[product.cartonPhotoPath] : undefined;
   const related = notesForProduct(notes, product.id);
   const latest = related[0];
   const average = averageRating(notes, product.id);
@@ -17,7 +20,7 @@ export function ProductCard({ product, notes }: { product: Product; notes: Tasti
 
   return (
     <Link className="card" to={`/products/${product.id}`} style={{ ["--band" as string]: bandFor(product.id) }}>
-      <BottleMark band={bandFor(product.id)} />
+      {photo ? <img className="carton-thumb" src={photo} alt="" /> : <BottleMark band={bandFor(product.id)} />}
       <span className="card-copy">
         <span className="card-name" lang="ja">
           {product.nameJa}

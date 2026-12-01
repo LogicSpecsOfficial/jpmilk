@@ -20,6 +20,7 @@ export type Product = {
   packageSize: string;
   whereSeen: string;
   nutrition: Nutrition;
+  cartonPhotoPath: string | null;
   sample: boolean;
   createdAt: string;
   updatedAt: string;
@@ -55,6 +56,7 @@ export type ProductInput = {
   packageSize: string;
   whereSeen: string;
   nutrition: Nutrition;
+  cartonPhotoPath?: string | null;
 };
 
 export type NoteInput = {

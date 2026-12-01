@@ -2,5 +2,10 @@ node_modules
 dist
 .DS_Store
 *.local
+.env
+.env.*
+!.env.example
+supabase/functions/.env
+supabase/.temp
 .vite
 .cursor

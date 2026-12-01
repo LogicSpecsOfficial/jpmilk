@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Link } from "react-router-dom";
+import { useAuth } from "../auth";
 import { useI18n } from "../i18n";
 import { useStore } from "../store";
 import type { BuyAgain } from "../types";
@@ -351,6 +352,7 @@ function MenuSheet({
   store: ReturnType<typeof useStore>;
 }) {
   const { t } = useI18n();
+  const { session, signOut } = useAuth();
   const [pending, setPending] = useState<null | "clear" | "restore" | "erase">(null);
 
   const closeAll = () => {
@@ -362,6 +364,13 @@ function MenuSheet({
     <>
       <Sheet open={!pending} title={t("menu")} onClose={onClose}>
         <p className="sheet-body">{t("menuAbout")}</p>
+        {session?.user.email ? (
+          <p className="account-line">
+            {t("signedInAs")}
+            <br />
+            {session.user.email}
+          </p>
+        ) : null}
         <div className="menu-list">
           {store.hasSamples ? (
             <button type="button" className="menu-item" onClick={() => setPending("clear")}>
@@ -372,10 +381,19 @@ function MenuSheet({
               {t("restoreSamples")}
             </button>
           )}
-          <button type="button" className="menu-item is-danger" onClick={() => setPending("erase")}>
-            {t("eraseAll")}
-          </button>
-        </div>
+<button type="button" className="menu-item is-danger" onClick={() => setPending("erase")}>
+              {t("eraseAll")}
+            </button>
+            <button
+              type="button"
+              className="menu-item"
+              onClick={() => {
+                void signOut().finally(onClose);
+              }}
+            >
+              {t("signOut")}
+            </button>
+          </div>
       </Sheet>
       <ConfirmDialog
         open={pending === "clear"}
@@ -385,8 +403,7 @@ function MenuSheet({
         danger
         onClose={() => setPending(null)}
         onConfirm={() => {
-          store.clearSamples();
-          closeAll();
+          void store.clearSamples().finally(closeAll);
         }}
       />
       <ConfirmDialog
@@ -396,8 +413,7 @@ function MenuSheet({
         confirmLabel={t("restoreSamplesConfirm")}
         onClose={() => setPending(null)}
         onConfirm={() => {
-          store.restoreSamples();
-          closeAll();
+          void store.restoreSamples().finally(closeAll);
         }}
       />
       <ConfirmDialog
@@ -408,8 +424,7 @@ function MenuSheet({
         danger
         onClose={() => setPending(null)}
         onConfirm={() => {
-          store.eraseAll();
-          closeAll();
+          void store.eraseAll().finally(closeAll);
         }}
       />
     </>

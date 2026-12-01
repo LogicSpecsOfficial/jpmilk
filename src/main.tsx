@@ -2,6 +2,7 @@ import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { BrowserRouter } from "react-router-dom";
 import { App } from "./App";
+import { AuthProvider } from "./auth";
 import { I18nProvider } from "./i18n";
 import { StoreProvider } from "./store";
 import "./styles.css";
@@ -11,12 +12,14 @@ if (!root) throw new Error("Missing #root");
 
 createRoot(root).render(
   <StrictMode>
-    <StoreProvider>
-      <I18nProvider>
-        <BrowserRouter>
-          <App />
-        </BrowserRouter>
-      </I18nProvider>
-    </StoreProvider>
+    <I18nProvider>
+      <AuthProvider>
+        <StoreProvider>
+          <BrowserRouter>
+            <App />
+          </BrowserRouter>
+        </StoreProvider>
+      </AuthProvider>
+    </I18nProvider>
   </StrictMode>,
 );

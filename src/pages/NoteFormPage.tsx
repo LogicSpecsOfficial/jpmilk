@@ -31,7 +31,7 @@ export function NoteFormPage() {
 
   const back = `/products/${product.id}`;
 
-  const onSubmit = (event: FormEvent) => {
+  const onSubmit = async (event: FormEvent) => {
     event.preventDefault();
     const next: Record<string, string> = {};
     if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) next.date = t("errDate");
@@ -46,9 +46,13 @@ export function NoteFormPage() {
     }
     if (buyAgain !== "yes" && buyAgain !== "maybe" && buyAgain !== "no") return;
     const input = { productId: product.id, date, place, rating, flavor, texture, buyAgain };
-    if (existing) updateNote(existing.id, input);
-    else addNote(input);
-    navigate(back, { replace: true });
+    try {
+      if (existing) await updateNote(existing.id, input);
+      else await addNote(input);
+      navigate(back, { replace: true });
+    } catch {
+      /* The shell shows that the account write failed. */
+    }
   };
 
   const choiceLabel = (choice: BuyAgain) => (choice === "yes" ? t("buyYes") : choice === "maybe" ? t("buyMaybe") : t("buyNo"));
@@ -149,8 +153,7 @@ export function NoteFormPage() {
           danger
           onClose={() => setConfirmDelete(false)}
           onConfirm={() => {
-            deleteNote(existing.id);
-            navigate(back, { replace: true });
+            void deleteNote(existing.id).then(() => navigate(back, { replace: true }));
           }}
         />
       ) : null}

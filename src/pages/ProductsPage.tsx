@@ -88,8 +88,7 @@ export function ProductsPage() {
         danger
         onClose={() => setConfirmClear(false)}
         onConfirm={() => {
-          clearSamples();
-          setConfirmClear(false);
+          void clearSamples().finally(() => setConfirmClear(false));
         }}
       />
     </div>
