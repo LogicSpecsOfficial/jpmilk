@@ -1,0 +1,5 @@
+# Personal JP Milk project. Keys stay out of this file.
+project_id = "lbijihmqdbqxslyfbjmi"
+
+[functions.scan-carton]
+verify_jwt = true
